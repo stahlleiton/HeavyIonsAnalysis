@@ -280,6 +280,12 @@ private:
   std::map<std::string, std::vector<int>> eleMVAIsoWP_{{{"WP95", {}}, {"WP90", {}}, {"WP85", {}}, {"WP80", {}}}};
   std::map<std::string, std::vector<int>> eleMVAIdWP_{{{"WP95", {}}, {"WP90", {}}, {"WP85", {}}, {"WP80", {}}}};
   std::map<std::string, std::vector<int>> eleCutIdWP_{{{"WP95", {}}, {"WP90", {}}, {"WP80", {}}, {"WP70", {}}}};
+  std::map<std::string, std::vector<float>> eleMVAIsoInputs_{{{"hiPFChIso", {}},
+                                                              {"hiPFNeuIso", {}},
+                                                              {"hiPFPhoIso", {}},
+                                                              {"skPFChIso", {}},
+                                                              {"skPFNeuIso", {}},
+                                                              {"skPFPhoIso", {}}}};
 
   std::vector<int> ele_genMatchedIndex_;
 
@@ -317,6 +323,7 @@ private:
 
   std::vector<int> phoIsPFPhoton_;
   std::vector<int> phoIsStandardPhoton_;
+  std::vector<int> phoPassElectronVeto_;
   std::vector<int> phoHasPixelSeed_;
   std::vector<int> phoHasConversionTracks_;
   std::vector<float> phoHadTowerOverEm_;
@@ -575,6 +582,8 @@ private:
 
   std::vector<float> muMVAIso_;
   std::map<std::string, std::vector<int>> muMVAIsoWP_{{{"WP95", {}}, {"WP90", {}}, {"WP85", {}}, {"WP80", {}}}};
+  std::map<std::string, std::vector<float>> muMVAIsoInputs_{
+      {{"skPFChIso", {}}, {"skPFNeuIso", {}}, {"skPFPhoIso", {}}}};
 
   std::vector<int> mu_genMatchedIndex_;
 };

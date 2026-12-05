@@ -107,6 +107,7 @@ process.load('HeavyIonsAnalysis.JetAnalysis.akCs4PFJetSequence_pponPbPb_mc_cff')
 process.load('HeavyIonsAnalysis.JetAnalysis.hiFJRhoAnalyzer_cff')
 process.load('HeavyIonsAnalysis.JetAnalysis.hiFJSoftKillerAnalyzer_cff')
 process.load('HeavyIonsAnalysis.JetAnalysis.hiFlowRhoAnalyzer_cff')
+process.load('HeavyIonsAnalysis.JetAnalysis.hiMETAnalyzer_cfi')
 ################################
 # tracks
 process.load("HeavyIonsAnalysis.TrackAnalysis.TrackAnalyzers_cff")
@@ -141,7 +142,7 @@ process.forest = cms.Path(
     process.hltobject +
     process.l1object +
     process.unpackedTracksAndVertices +
-    process.particleFlowAnalyser +
+    process.hiMETAnalyzer +
     process.HiGenParticleAna +
     process.rhoSequence +
     process.muonSequence +

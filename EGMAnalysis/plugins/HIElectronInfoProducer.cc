@@ -536,7 +536,9 @@ void pat::HIElectronInfoProducer::produce(edm::StreamID, edm::Event& iEvent, con
     const double& missHits = electron.gsfTrack()->numberOfLostHits();
     const auto& ecalEnergy =
         electron.hasUserFloat("rawEcalEnergy") ? electron.userFloat("rawEcalEnergy") : electron.ecalEnergy();
-    const auto& eOverPInv = 1. / ecalEnergy - 1. / electron.trackMomentumAtVtx().R();
+    const auto eOverP = electron.trackMomentumAtVtx().R() > 0. ? (ecalEnergy / electron.trackMomentumAtVtx().R())
+                                                               : electron.eSuperClusterOverP();
+    const auto& eOverPInv = (1. - eOverP) / ecalEnergy;
     const auto& corHoverEBc = electron.hcalOverEcalBc() - hoeCorr_->evaluate({{rho}});
     const std::vector<double> inputsID(
         {absEta, electron.phi(), rho, sigmaIetaIeta, dEtaSeedAtVtx, dPhiAtVtx, d0, dz, missHits, eOverPInv, corHoverEBc});
@@ -564,6 +566,13 @@ void pat::HIElectronInfoProducer::produce(edm::StreamID, edm::Event& iEvent, con
     }
     const auto& pfIso = pfChIso + pfNeuIso + pfPhoIso;
     const auto& skPFIso = skPFChIso + skPFNeuIso + skPFPhoIso;
+    // store inputs
+    electron.addUserFloat("hiPFChIso", pfChIso);
+    electron.addUserFloat("hiPFNeuIso", pfNeuIso);
+    electron.addUserFloat("hiPFPhoIso", pfPhoIso);
+    electron.addUserFloat("skPFChIso", skPFChIso);
+    electron.addUserFloat("skPFNeuIso", skPFNeuIso);
+    electron.addUserFloat("skPFPhoIso", skPFPhoIso);
 
     // correct the PF isolation variables
     const auto& pfRelIso = (pfIso - isoCorr_->evaluate({{"PFIso", "ele", rho}})) / electron.pt();
@@ -591,8 +600,6 @@ void pat::HIElectronInfoProducer::produce(edm::StreamID, edm::Event& iEvent, con
     const auto adEta = std::abs(dEtaSeed);
     const auto adPhi = std::abs(dPhiAtVtx);
     const auto& hOverE = electron.full5x5_hcalOverEcalBc();
-    const auto& ooEmooP = (1.0 - electron.eSuperClusterOverP()) / electron.ecalEnergy();
-    const auto eOverP = (electron.ecalEnergy() > 0 && std::isfinite(electron.ecalEnergy())) ? std::abs(ooEmooP) : 1.e30;
     const auto aD0 = std::abs(d0);
     const auto aDz = std::abs(dz);
     electron.addUserInt("hiCutIdWP95",

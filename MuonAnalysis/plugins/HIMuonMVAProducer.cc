@@ -204,6 +204,10 @@ void pat::HIMuonMVAProducer::produce(edm::StreamID, edm::Event& iEvent, const ed
         (id == 5 ? skPFNeuIso : (id == 4 ? skPFPhoIso : skPFChIso)) += pt * (pt > skThr);
     }
     const auto& skPFIso = skPFChIso + skPFNeuIso + skPFPhoIso;
+    // store inputs
+    muon.addUserFloat("skPFChIso", skPFChIso);
+    muon.addUserFloat("skPFNeuIso", skPFNeuIso);
+    muon.addUserFloat("skPFPhoIso", skPFPhoIso);
 
     // extract PF isolation
     const auto& pfChIso = muon.pfIsolationR04().sumChargedHadronPt;

@@ -194,6 +194,8 @@ ggHiNtuplizer::ggHiNtuplizer(const edm::ParameterSet& ps)
       tree_->Branch(("eleMVAId" + w.first).c_str(), &(w.second));
     for (auto& w : eleCutIdWP_)
       tree_->Branch(("eleCutId" + w.first).c_str(), &(w.second));
+    for (auto& w : eleMVAIsoInputs_)
+      tree_->Branch(("ele" + w.first).c_str(), &(w.second));
 
     tree_->Branch("eleSCEn", &eleSCEn_);
     tree_->Branch("eleESEn", &eleESEn_);
@@ -299,6 +301,7 @@ ggHiNtuplizer::ggHiNtuplizer(const edm::ParameterSet& ps)
 
     tree_->Branch("phoIsPFPhoton", &phoIsPFPhoton_);
     tree_->Branch("phoIsStandardPhoton", &phoIsStandardPhoton_);
+    tree_->Branch("phoPassElectronVeto", &phoPassElectronVeto_);
     tree_->Branch("phoHasPixelSeed", &phoHasPixelSeed_);
     tree_->Branch("phoHasConversionTracks", &phoHasConversionTracks_);
     tree_->Branch("phoHadTowerOverEm", &phoHadTowerOverEm_);
@@ -518,6 +521,8 @@ ggHiNtuplizer::ggHiNtuplizer(const edm::ParameterSet& ps)
     tree_->Branch("muMVAIso", &muMVAIso_);
     for (auto& w : muMVAIsoWP_)
       tree_->Branch(("muMVAIso" + w.first).c_str(), &(w.second));
+    for (auto& w : muMVAIsoInputs_)
+      tree_->Branch(("mu" + w.first).c_str(), &(w.second));
     tree_->Branch("muCharge", &muCharge_);
     tree_->Branch("muType", &muType_);
     tree_->Branch("muIsGood", &muIsGood_);
@@ -663,6 +668,8 @@ void ggHiNtuplizer::analyze(const edm::Event& e, const edm::EventSetup& es) {
       w.second.clear();
     for (auto& w : eleCutIdWP_)
       w.second.clear();
+    for (auto& w : eleMVAIsoInputs_)
+      w.second.clear();
 
     eleSCEn_.clear();
     eleESEn_.clear();
@@ -765,6 +772,7 @@ void ggHiNtuplizer::analyze(const edm::Event& e, const edm::EventSetup& es) {
 
     phoIsPFPhoton_.clear();
     phoIsStandardPhoton_.clear();
+    phoPassElectronVeto_.clear();
     phoHasPixelSeed_.clear();
     phoHasConversionTracks_.clear();
     phoHadTowerOverEm_.clear();
@@ -972,6 +980,8 @@ void ggHiNtuplizer::analyze(const edm::Event& e, const edm::EventSetup& es) {
     muL1Phi_.clear();
     muMVAIso_.clear();
     for (auto& w : muMVAIsoWP_)
+      w.second.clear();
+    for (auto& w : muMVAIsoInputs_)
       w.second.clear();
     muCharge_.clear();
     muType_.clear();
@@ -1379,6 +1389,8 @@ void ggHiNtuplizer::fillElectrons(const edm::Event& e, const edm::EventSetup& es
       w.second.push_back(ele->hasUserInt("hiMVAId" + w.first) ? ele->userInt("hiMVAId" + w.first) : -1);
     for (auto& w : eleCutIdWP_)
       w.second.push_back(ele->hasUserInt("hiCutId" + w.first) ? ele->userInt("hiCutId" + w.first) : -1);
+    for (auto& w : eleMVAIsoInputs_)
+      w.second.push_back(ele->hasUserFloat(w.first) ? ele->userFloat(w.first) : -1.);
 
     eleSCEn_.push_back(ele->superCluster()->energy());
     eleESEn_.push_back(ele->superCluster()->preshowerEnergy());
@@ -1587,6 +1599,7 @@ void ggHiNtuplizer::fillPhotons(const edm::Event& e, const edm::EventSetup& es, 
 
     phoIsPFPhoton_.push_back((int)pho->isPFlowPhoton());
     phoIsStandardPhoton_.push_back((int)pho->isStandardPhoton());
+    phoPassElectronVeto_.push_back((int)pho->passElectronVeto());
     phoHasPixelSeed_.push_back((int)pho->hasPixelSeed());
     phoHasConversionTracks_.push_back((int)pho->hasConversionTracks());
     phoHadTowerOverEm_.push_back(pho->hadTowOverEm());
@@ -1989,6 +2002,8 @@ void ggHiNtuplizer::fillMuons(const edm::Event& e, const edm::EventSetup& es, re
     muMVAIso_.push_back(mu.hasUserFloat("hiMVAIso") ? mu.userFloat("hiMVAIso") : -99);
     for (auto& w : muMVAIsoWP_)
       w.second.push_back(mu.hasUserInt("hiMVAIso" + w.first) ? mu.userInt("hiMVAIso" + w.first) : -1);
+    for (auto& w : muMVAIsoInputs_)
+      w.second.push_back(mu.hasUserFloat(w.first) ? mu.userFloat(w.first) : -1);
     muCharge_.push_back(mu.charge());
     muType_.push_back(mu.type());
     muIsGood_.push_back(muon::isGoodMuon(mu, muon::selectionTypeFromString("TMOneStationTight")));
