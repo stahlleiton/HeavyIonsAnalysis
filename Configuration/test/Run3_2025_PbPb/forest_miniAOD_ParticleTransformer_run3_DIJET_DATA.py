@@ -41,7 +41,7 @@ process.load('FWCore.MessageService.MessageLogger_cfi')
 
 
 from Configuration.AlCa.GlobalTag import GlobalTag
-process.GlobalTag = GlobalTag(process.GlobalTag, '151X_dataRun3_Prompt_v1', '')
+process.GlobalTag = GlobalTag(process.GlobalTag, '151X_dataRun3_Prompt_v2', '')
 process.HiForestInfo.GlobalTagLabel = process.GlobalTag.globaltag
 
 ###############################################################################
@@ -50,14 +50,6 @@ process.HiForestInfo.GlobalTagLabel = process.GlobalTag.globaltag
 process.load("RecoHI.HiCentralityAlgos.CentralityBin_cfi")
 process.centralityBin.Centrality = cms.InputTag("hiCentrality")
 process.centralityBin.centralityVariable = cms.string("HFtowers")
-process.GlobalTag.toGet.extend([
-    cms.PSet(
-        record = cms.string("HeavyIonRcd"),
-        tag = cms.string("CentralityTable_HFtowers200_DataPbPb2025_periHYDJETshape_run3v1510x01_offline_Nominal"),
-        connect = cms.string("sqlite_file:CentralityTable_HFtowers200_DataPbPb2025_periHYDJETshape_run3v1510x01_offline_Nominal.db"),
-        label = cms.untracked.string("HFtowers")
-    ),
-])
 
 ###############################################################################
 
@@ -136,7 +128,6 @@ process.forest = cms.Path(
     process.rhoSequence +
     process.muonSequence +
     process.egammaSequence +
-    process.hiFJSoftKillerAnalyzer +
     process.rhoFlowDataSequence +
     process.metFilters +
     process.zdcSequencePbPb

@@ -139,7 +139,6 @@ process.forest = cms.Path(
     process.rhoSequence +
     process.muonSequence +
     process.egammaSequence +
-    process.hiFJSoftKillerAnalyzer +
     process.rhoFlowMCSequence +
     process.metFilters +
     process.zdcSequencePbPb

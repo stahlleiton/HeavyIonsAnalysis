@@ -155,6 +155,7 @@ ggHiNtuplizer::ggHiNtuplizer(const edm::ParameterSet& ps)
     tree_->Branch("scRawE", &scRawE_);
     tree_->Branch("scEta", &scEta_);
     tree_->Branch("scPhi", &scPhi_);
+    tree_->Branch("scSeedRawId", &scSeedRawId_);
   }
 
   if (doElectrons_) {
@@ -208,6 +209,7 @@ ggHiNtuplizer::ggHiNtuplizer(const edm::ParameterSet& ps)
     tree_->Branch("eleSeedEn", &eleSeedEn_);
     tree_->Branch("eleSeedEta", &eleSeedEta_);
     tree_->Branch("eleSeedPhi", &eleSeedPhi_);
+    tree_->Branch("eleSeedRawId", &eleSeedRawId_);
 
     tree_->Branch("eleHoverE", &eleHoverE_);
     tree_->Branch("eleHoverEBc", &eleHoverEBc_);
@@ -379,7 +381,7 @@ ggHiNtuplizer::ggHiNtuplizer(const edm::ParameterSet& ps)
     tree_->Branch("phoBC1flags", &phoBC1flags_);
     tree_->Branch("phoBC1inClean", &phoBC1inClean_);
     tree_->Branch("phoBC1inUnClean", &phoBC1inUnClean_);
-    tree_->Branch("phoBC1rawID", &phoBC1rawID_);
+    tree_->Branch("phoSeedRawId", &phoBC1rawID_);
 
     if (useValMapIso_) {
       tree_->Branch("pho_ecalClusterIsoR1", &pho_ecalClusterIsoR1_);
@@ -629,6 +631,7 @@ void ggHiNtuplizer::analyze(const edm::Event& e, const edm::EventSetup& es) {
     scRawE_.clear();
     scEta_.clear();
     scPhi_.clear();
+    scSeedRawId_.clear();
   }
 
   if (doElectrons_) {
@@ -682,6 +685,7 @@ void ggHiNtuplizer::analyze(const edm::Event& e, const edm::EventSetup& es) {
     eleSeedEn_.clear();
     eleSeedEta_.clear();
     eleSeedPhi_.clear();
+    eleSeedRawId_.clear();
 
     eleHoverE_.clear();
     eleHoverEBc_.clear();
@@ -1334,11 +1338,15 @@ void ggHiNtuplizer::fillSC(edm::Event const& e) {
   edm::Handle<std::vector<reco::SuperCluster>> scHandle;
   e.getByToken(scToken_, scHandle);
 
+  std::set<uint32_t> uniqueSC;
   for (auto const& sc : *scHandle) {
+    if (not uniqueSC.insert(sc.seed()->seed().rawId()).second)
+      continue;
     scE_.push_back(sc.energy());
     scRawE_.push_back(sc.rawEnergy());
     scEta_.push_back(sc.eta());
     scPhi_.push_back(sc.phi());
+    scSeedRawId_.push_back(sc.seed()->seed().rawId());
 
     ++nSC_;
   }
@@ -1403,6 +1411,7 @@ void ggHiNtuplizer::fillElectrons(const edm::Event& e, const edm::EventSetup& es
     eleSeedEn_.push_back(ele->superCluster()->seed()->energy());
     eleSeedEta_.push_back(ele->superCluster()->seed()->eta());
     eleSeedPhi_.push_back(ele->superCluster()->seed()->phi());
+    eleSeedRawId_.push_back(ele->superCluster()->seed()->seed().rawId());
 
     eleHoverE_.push_back(ele->hcalOverEcal());
     eleHoverEBc_.push_back(ele->hcalOverEcalBc());
@@ -1567,7 +1576,7 @@ void ggHiNtuplizer::fillPhotons(const edm::Event& e, const edm::EventSetup& es, 
 
     phoE_.push_back(pho->energy());
     phoEt_.push_back(pho->et());
-    phoRawE_.push_back(pho->hasUserFloat("rawEnergy") ? pho->userFloat("rawEnergy") : pho->et());
+    phoRawE_.push_back(pho->hasUserFloat("rawEnergy") ? pho->userFloat("rawEnergy") : pho->energy());
     phoEta_.push_back(pho->eta());
     phoPhi_.push_back(pho->phi());
 

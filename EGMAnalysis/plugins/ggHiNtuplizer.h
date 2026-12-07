@@ -184,6 +184,7 @@ private:
   std::vector<float> scRawE_;
   std::vector<float> scEta_;
   std::vector<float> scPhi_;
+  std::vector<uint32_t> scSeedRawId_;
 
   // electrons
   int nEle_;
@@ -225,6 +226,7 @@ private:
   std::vector<float> eleSeedEn_;
   std::vector<float> eleSeedEta_;
   std::vector<float> eleSeedPhi_;
+  std::vector<uint32_t> eleSeedRawId_;
 
   std::vector<float> eleHoverE_;
   std::vector<float> eleHoverEBc_;
