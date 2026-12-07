@@ -62,8 +62,8 @@ process.centralityBin.centralityVariable = cms.string("HFtowers")
 process.GlobalTag.toGet.extend([
     cms.PSet(
         record = cms.string("HeavyIonRcd"),
-        tag = cms.string("CentralityTable_HFtowers200_HydjetCello_v1510x0_official_MC2025"),
-        connect = cms.string("sqlite_file:CentralityTable_HFtowers200_HydjetCello_v1510x0_official_MC2025.db"),
+        tag = cms.string("CentralityTable_HFtowers200_HydjetCello_v161x1_official_MC2026"),
+        connect = cms.string("frontier://FrontierProd/CMS_CONDITIONS"),
         label = cms.untracked.string("HFtowers")
     ),
 ])

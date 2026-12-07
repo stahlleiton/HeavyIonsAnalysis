@@ -2,7 +2,7 @@ from CRABClient.UserUtilities import config
 
 config = config()
 config.section_('General')
-date = '2026_08_26'
+date = '2026_12_08'
 config.General.requestName = f'HiForest_HIPhysicsRawPrime_HIRun2026A_PromptReco_v1_PHOLEPSKIM_'+date
 config.General.workArea = 'crab_projects/'+date+'/DATA/PHOLEP'
 config.General.transferOutputs = True
@@ -10,7 +10,7 @@ config.General.transferLogs = False
 config.section_('JobType')
 config.JobType.pluginName = 'Analysis'
 config.JobType.psetName = '../forest_miniAOD_ParticleTransformer_run3_DATA.py'
-config.JobType.inputFiles = ['../phoEleReg_Run3_2025_PbPb.db','../CentralityTable_HFtowers200_DataPbPb2026_periHYDJETshape_run3v161x1_offline_Nominal.db']
+config.JobType.inputFiles = ['../phoEleReg_Run3_2025_PbPb.db']
 config.JobType.maxMemoryMB = 3000
 config.JobType.maxJobRuntimeMin = 720
 config.section_('Data')
