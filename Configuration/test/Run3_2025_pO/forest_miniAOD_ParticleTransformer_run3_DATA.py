@@ -86,7 +86,6 @@ process.load('HeavyIonsAnalysis.EventAnalysis.particleFlowAnalyser_cfi')
 ################################
 # electrons, photons, muons
 process.load('HeavyIonsAnalysis.EGMAnalysis.ggHiNtuplizer_cfi')
-process.load('HeavyIonsAnalysis.EGMAnalysis.hiElectrons_cfi')
 process.load('HeavyIonsAnalysis.EGMAnalysis.correctedPatElectronProducer_cfi')
 process.load('HeavyIonsAnalysis.JetAnalysis.hiFJRhoAnalyzer_cff')
 process.load('HeavyIonsAnalysis.EGMAnalysis.correctedPatPhotonProducer_cfi')
@@ -95,16 +94,13 @@ process.correctedPhotons.correctionFile = "HeavyIonsAnalysis/EGMAnalysis/data/Ru
 from RecoEgamma.EgammaTools.regressionModifier_cfi import regressionModifier
 process.correctedElectrons = process.correctedPatElectronProducer.clone(src = "slimmedElectrons", centrality = "centralityBin:HFtowers", epCombConfig = regressionModifier.eleRegs.epComb, minPt = 15, calibrateSuperCluster = False)
 process.correctedElectrons.correctionFile = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2025_pO/ElectronSS_pO2025_DATA.dat"
-process.hiElectrons.electrons = "correctedElectrons"
-process.hiElectrons.file_idModel = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2024_PbPb/eleid_BDT.ubj"
-process.hiElectrons.file_isoModel = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_PbPb/eleiso_BDT.ubj"
-process.hiElectrons.file_corr = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2024_PbPb/ele_spectra_train_weights.json.gz"
-process.hiElectrons.era = "Run3_2024_PbPb"
+from HeavyIonsAnalysis.EGMAnalysis.ppElectrons_cfi import loadElectronInfo
+process = loadElectronInfo(process, "correctedElectrons")
 process.ggHiNtuplizer.muonSrc = "slimmedMuons"
 process.ggHiNtuplizer.useValMapIso = False
 process.ggHiNtuplizer.photonSrc = "correctedPhotons"
-process.ggHiNtuplizer.electronSrc = "hiElectrons"
-process.egammaSequence = cms.Sequence(process.rhoSequence * process.correctedElectrons * process.correctedPhotons * process.hiElectrons * process.ggHiNtuplizer)
+process.ggHiNtuplizer.electronSrc = "ppElectrons"
+process.egammaSequence = cms.Sequence(process.rhoSequence * process.correctedElectrons * process.correctedPhotons * process.ppElectronSeq * process.ggHiNtuplizer)
 process.load("TrackingTools.TransientTrack.TransientTrackBuilder_cfi")
 ################################
 # jet reco sequence
@@ -155,7 +151,7 @@ doWTARecluster = True        # Add jet phi and eta for WTA axis
 # add candidate tagging
 for jetR in [0.4]:
     R = str(int(jetR*10))
-    from HeavyIonsAnalysis.JetAnalysis.deepNtupleSettings_ppRef_cff import candidateBtaggingMiniAOD
+    from HeavyIonsAnalysis.JetAnalysis.deepNtupleSettings_pO_cff import candidateBtaggingMiniAOD
     candidateBtaggingMiniAOD(process, isMC = False, jetPtMin = jetPtMin, jetR = jetR)
 
     # setup jet analyzer

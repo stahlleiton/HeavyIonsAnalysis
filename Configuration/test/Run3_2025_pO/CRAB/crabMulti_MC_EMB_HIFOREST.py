@@ -5,7 +5,7 @@ from http.client import HTTPException
 
 config = config()
 config.section_('General')
-date = '2026_08_20'
+date = '2026_10_22'
 config.General.workArea = 'crab_projects/'+date+'/MC'
 config.General.transferOutputs = True
 config.General.transferLogs = False
@@ -28,20 +28,28 @@ def submit(config, dryrun):
         print("Failed submitting task: %s" % (cle))
 
 dataMap = {}
-dataMap["DYToEE_M_10_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToEE_M_10_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
-dataMap["DYToMuMu_M_10_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToMuMu_M_10_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
-dataMap["DYToTauTau_M_10_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToTauTau_M_10_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
+'''
+dataMap["TT_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-TT_hvq_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+'''
 
-dataMap["DYToEE_M_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToEE_M_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
-dataMap["DYToMuMu_M_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToMuMu_M_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
-dataMap["DYToTauTau_M_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToTauTau_M_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
+dataMap["Zj_POWHEG_MiNNLO"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-Zj_MiNNLO_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["Wj_POWHEG_MiNNLO"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-Wj_MiNNLO_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
 
-dataMap["WmToENu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WmToENu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
-dataMap["WpToENu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WpToENu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
-dataMap["WmToMuNu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WmToMuNu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
-dataMap["WpToMuNu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WpToMuNu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
-dataMap["WmToTauNu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WmToTauNu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
-dataMap["WpToTauNu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WpToTauNu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_09_18-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000,   "RunTime": 2749 }
+'''
+dataMap["DYToEE_M_10_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToEE_M_10_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["DYToMuMu_M_10_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToMuMu_M_10_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["DYToTauTau_M_10_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToTauTau_M_10_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["DYToEE_M_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToEE_M_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["DYToMuMu_M_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToMuMu_M_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["DYToTauTau_M_50_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-DYToTauTau_M_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+
+dataMap["WmToENu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WmToENu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["WpToENu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WpToENu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["WmToMuNu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WmToMuNu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["WpToMuNu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WpToMuNu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["WmToTauNu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WmToTauNu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+dataMap["WpToTauNu_POWHEG"] = { "PD": "/POWHEG_9p62TeV_2025Run3/phys_heavyions-WpToTauNu_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19-a2f236a9bf28c664c0e4cc0307d0a08f/USER", "Units": 6, "Memory": 3000, "RunTime": 2749 }
+'''
 
 ## Submit PDs
 for key, val in dataMap.items():

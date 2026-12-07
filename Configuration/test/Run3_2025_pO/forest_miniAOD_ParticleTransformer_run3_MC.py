@@ -17,7 +17,7 @@ process.HiForestInfo.info = cms.vstring("HiForest, miniAOD, 150X, mc")
 # input files
 process.source = cms.Source("PoolSource",
     duplicateCheckMode = cms.untracked.string("noDuplicateCheck"),
-    fileNames = cms.untracked.vstring('root://xrootd-cms.infn.it//store/group/phys_heavyions/anstahll/CERN/pO2025/MC/2025_10_10/POWHEG/POWHEG_9p62TeV_2025Run3/DYToEE_M_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2025_10_10/260306_235202/0000/POWHEG_DYToEE_M_50_RECO_1.root'),
+    fileNames = cms.untracked.vstring('file:/eos/cms/store/group/phys_heavyions/anstahll/CERN/pO2025/MC/2026_10_19/POWHEG/POWHEG_9p62TeV_2025Run3/DYToEE_M_10_50_POWHEG_pO_9p62TeV_TuneCP5_2025Run3_RECO_2026_10_19/261021_020112/0000/POWHEG_DYToEE_M_10_50_RECO_1.root'),
 )
 
 # number of events to process, set to -1 to process all events
@@ -88,11 +88,9 @@ from HeavyIonsAnalysis.EventAnalysis.dummybranches_cff import dummy_branches_for
 process.hltanalysis.hltdummybranches = dummy_branches_for_pO_2025_HLT
 
 process.load('HeavyIonsAnalysis.EventAnalysis.particleFlowAnalyser_cfi')
-process.particleFlowAnalyser.addInfo = True
 ################################
 # electrons, photons, muons
 process.load('HeavyIonsAnalysis.EGMAnalysis.ggHiNtuplizer_cfi')
-process.load('HeavyIonsAnalysis.EGMAnalysis.hiElectrons_cfi')
 process.load('HeavyIonsAnalysis.EGMAnalysis.correctedPatElectronProducer_cfi')
 process.load('HeavyIonsAnalysis.JetAnalysis.hiFJRhoAnalyzer_cff')
 process.load('HeavyIonsAnalysis.EGMAnalysis.correctedPatPhotonProducer_cfi')
@@ -101,19 +99,16 @@ process.correctedPhotons.correctionFile = "HeavyIonsAnalysis/EGMAnalysis/data/Ru
 from RecoEgamma.EgammaTools.regressionModifier_cfi import regressionModifier
 process.correctedElectrons = process.correctedPatElectronProducer.clone(src = "slimmedElectrons", centrality = "centralityBin:HFtowers", epCombConfig = regressionModifier.eleRegs.epComb, minPt = 15, calibrateSuperCluster = False)
 process.correctedElectrons.correctionFile = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2025_pO/ElectronSS_pO2025_MC.dat"
-process.hiElectrons.electrons = "correctedElectrons"
-process.hiElectrons.file_idModel = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2024_PbPb/eleid_BDT.ubj"
-process.hiElectrons.file_isoModel = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_PbPb/eleiso_BDT.ubj"
-process.hiElectrons.file_corr = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2024_PbPb/ele_spectra_train_weights.json.gz"
-process.hiElectrons.era = "Run3_2024_PbPb"
+from HeavyIonsAnalysis.EGMAnalysis.ppElectrons_cfi import loadElectronInfo
+process = loadElectronInfo(process, "correctedElectrons")
 process.ggHiNtuplizer.doGenParticles = cms.bool(True)
 process.ggHiNtuplizer.genParticleSrc = "prunedGenParticles"
 process.ggHiNtuplizer.doPackedGenParticle = False
 process.ggHiNtuplizer.muonSrc = "slimmedMuons"
 process.ggHiNtuplizer.useValMapIso = False
 process.ggHiNtuplizer.photonSrc = "correctedPhotons"
-process.ggHiNtuplizer.electronSrc = "hiElectrons"
-process.egammaSequence = cms.Sequence(process.rhoSequence * process.correctedElectrons * process.correctedPhotons * process.hiElectrons * process.ggHiNtuplizer)
+process.ggHiNtuplizer.electronSrc = "ppElectrons"
+process.egammaSequence = cms.Sequence(process.rhoSequence * process.correctedElectrons * process.correctedPhotons * process.ppElectronSeq * process.ggHiNtuplizer)
 process.load("TrackingTools.TransientTrack.TransientTrackBuilder_cfi")
 ################################
 # jet reco sequence
@@ -167,7 +162,7 @@ doWTARecluster = False        # Add jet phi and eta for WTA axis
 # add candidate tagging
 for jetR in [0.4]:
     R = str(int(jetR*10))
-    from HeavyIonsAnalysis.JetAnalysis.deepNtupleSettings_ppRef_cff import candidateBtaggingMiniAOD
+    from HeavyIonsAnalysis.JetAnalysis.deepNtupleSettings_pO_cff import candidateBtaggingMiniAOD
     candidateBtaggingMiniAOD(process, isMC = True, jetPtMin = jetPtMin, jetR = jetR)
 
     # setup jet analyzer

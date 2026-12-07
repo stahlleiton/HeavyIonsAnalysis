@@ -1389,14 +1389,15 @@ void ggHiNtuplizer::fillElectrons(const edm::Event& e, const edm::EventSetup& es
     eleTightCharge_.push_back(ele->isGsfCtfScPixChargeConsistent() + ele->isGsfScPixChargeConsistent());
     eleEn_.push_back(ele->energy());
 
-    eleMVAIso_.push_back(ele->hasUserFloat("hiMVAIso") ? ele->userFloat("hiMVAIso") : -99);
+    const std::string n = ele->hasUserFloat("hiMVAIso") ? "hi" : "pp";
+    eleMVAIso_.push_back(ele->hasUserFloat(n + "MVAIso") ? ele->userFloat(n + "MVAIso") : -99);
     for (auto& w : eleMVAIsoWP_)
-      w.second.push_back(ele->hasUserInt("hiMVAIso" + w.first) ? ele->userInt("hiMVAIso" + w.first) : -1);
-    eleMVAId_.push_back(ele->hasUserFloat("hiMVAId") ? ele->userFloat("hiMVAId") : -99);
+      w.second.push_back(ele->hasUserInt(n + "MVAIso" + w.first) ? ele->userInt(n + "MVAIso" + w.first) : -1);
+    eleMVAId_.push_back(ele->hasUserFloat(n + "MVAId") ? ele->userFloat(n + "MVAId") : -99);
     for (auto& w : eleMVAIdWP_)
-      w.second.push_back(ele->hasUserInt("hiMVAId" + w.first) ? ele->userInt("hiMVAId" + w.first) : -1);
+      w.second.push_back(ele->hasUserInt(n + "MVAId" + w.first) ? ele->userInt(n + "MVAId" + w.first) : -1);
     for (auto& w : eleCutIdWP_)
-      w.second.push_back(ele->hasUserInt("hiCutId" + w.first) ? ele->userInt("hiCutId" + w.first) : -1);
+      w.second.push_back(ele->hasUserInt(n + "CutId" + w.first) ? ele->userInt(n + "CutId" + w.first) : -1);
     for (auto& w : eleMVAIsoInputs_)
       w.second.push_back(ele->hasUserFloat(w.first) ? ele->userFloat(w.first) : -1.);
 
