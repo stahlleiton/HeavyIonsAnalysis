@@ -2,7 +2,7 @@ from CRABClient.UserUtilities import config
 
 config = config()
 config.section_('General')
-date = '2026_08_26'
+date = '2026_12_08'
 config.General.requestName = f'HiForest_HIPhysicsRawPrime_HIRun2023A_PromptReco_v2_PHOLEPSKIM_'+date
 config.General.workArea = 'crab_projects/'+date+'/DATA/PHOLEP'
 config.General.transferOutputs = True

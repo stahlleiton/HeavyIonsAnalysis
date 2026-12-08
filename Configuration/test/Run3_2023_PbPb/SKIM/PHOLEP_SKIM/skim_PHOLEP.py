@@ -184,7 +184,7 @@ process.MINIAODoutput_step = cms.EndPath(process.MINIAODoutput)
 
 process.goodMuons = cms.EDFilter("PATMuonSelector",
     src = cms.InputTag("slimmedMuons::@skipCurrentProcess"),
-    cut = cms.string("pt >= 15.0 && passed('CutBasedIdLoose')")
+    cut = cms.string("pt >= 5.0 && passed('CutBasedIdLoose')")
 )
 process.goodElectrons = cms.EDFilter("PATElectronSelector",
     src = cms.InputTag("slimmedElectrons::@skipCurrentProcess"),
