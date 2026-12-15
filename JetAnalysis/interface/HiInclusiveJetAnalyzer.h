@@ -85,6 +85,7 @@ private:
   edm::EDGetTokenT<pat::JetCollection> matchTag_;
   typedef edm::AssociationMap<edm::OneToOne<reco::JetView, reco::JetView>> JetMatchMap;
   edm::EDGetTokenT<JetMatchMap> unsubjetMapToken_;
+  edm::EDGetTokenT<reco::VertexCollection> primaryVerticesToken_;
   edm::EDGetTokenT<edm::View<pat::PackedCandidate>> pfCandidateLabel_;
   edm::EDGetTokenT<reco::GenParticleCollection> genParticleSrc_;
   edm::EDGetTokenT<edm::View<reco::GenJet>> genjetTag_;
@@ -128,6 +129,7 @@ private:
   bool doJetConstituents_;
   bool doGenSubJets_;
   bool doCaloJets_;
+  bool doTracks_;
 
   TTree* t;
   edm::Service<TFileService> fs1;
@@ -296,6 +298,24 @@ private:
     float trackPParRatio[MAXTRACKS] = {0};
     float trackDeltaR[MAXTRACKS] = {0};
 
+    int ntrk = 0;
+    int jtNtrk[MAXJETS] = {0};
+    int trkJetId[MAXTRACKS] = {0};
+    float trkPt[MAXTRACKS] = {0};
+    float trkEta[MAXTRACKS] = {0};
+    float trkPhi[MAXTRACKS] = {0};
+    float trkIp3d[MAXTRACKS] = {0};
+    float trkIp3dSig[MAXTRACKS] = {0};
+    float trkDistToAxis[MAXTRACKS] = {0};
+    float trkDz[MAXTRACKS] = {0};
+    float trkP[MAXTRACKS] = {0};
+    float trkDxy[MAXTRACKS] = {0};
+    float trkChi2[MAXTRACKS] = {0};
+    int trkNHits[MAXTRACKS] = {0};
+    int trkNPixHits[MAXTRACKS] = {0};
+    int trkFirstPixHit[MAXTRACKS] = {0};
+    float trkDecayLength[MAXTRACKS] = {0};
+
     float mue[MAXJETS] = {0};
     float mupt[MAXJETS] = {0};
     float mueta[MAXJETS] = {0};
@@ -317,6 +337,7 @@ private:
     int refdroppedBranches[MAXJETS] = {0};
     float refdphijt[MAXJETS] = {0};
     float refdrjt[MAXJETS] = {0};
+    float bhadron_pt[MAXJETS] = {0};
     float refparton_pt[MAXJETS] = {0};
     int refparton_flavor[MAXJETS] = {0};
     int refparton_flavorForB[MAXJETS] = {0};

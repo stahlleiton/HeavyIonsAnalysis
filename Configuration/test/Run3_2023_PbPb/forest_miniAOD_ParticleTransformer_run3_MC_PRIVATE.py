@@ -90,10 +90,16 @@ process.load('HeavyIonsAnalysis.EventAnalysis.particleFlowAnalyser_cfi')
 ################################
 # electrons, photons, muons
 process.load('HeavyIonsAnalysis.EGMAnalysis.ggHiNtuplizer_cfi')
+process.load('HeavyIonsAnalysis.EGMAnalysis.hiElectrons_cfi')
+process.hiElectrons.file_idModel = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2023_PbPb/eleid_BDT.root"
+process.hiElectrons.file_isoModel = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_PbPb/eleiso_BDT.root"
+process.hiElectrons.file_corr = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2023_PbPb/ele_spectra_train_weights.json.gz"
+process.hiElectrons.era = "Run3_2023_PbPb"
 process.ggHiNtuplizer.doGenParticles = cms.bool(True)
 process.ggHiNtuplizer.genParticleSrc = "prunedGenParticles"
 process.ggHiNtuplizer.doPackedGenParticle = False
-process.egammaSequence = cms.Sequence(process.ggHiNtuplizer)
+process.ggHiNtuplizer.electronSrc = "hiElectrons"
+process.egammaSequence = cms.Sequence(process.hiElectrons * process.ggHiNtuplizer)
 process.load("TrackingTools.TransientTrack.TransientTrackBuilder_cfi")
 ################################
 # jet reco sequence

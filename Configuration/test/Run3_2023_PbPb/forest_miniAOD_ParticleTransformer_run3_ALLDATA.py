@@ -76,7 +76,13 @@ process.load('HeavyIonsAnalysis.EventAnalysis.particleFlowAnalyser_cfi')
 ################################
 # electrons, photons, muons
 process.load('HeavyIonsAnalysis.EGMAnalysis.ggHiNtuplizer_cfi')
-process.egammaSequence = cms.Sequence(process.ggHiNtuplizer)
+process.load('HeavyIonsAnalysis.EGMAnalysis.hiElectrons_cfi')
+process.hiElectrons.file_idModel = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2023_PbPb/eleid_BDT.root"
+process.hiElectrons.file_isoModel = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_PbPb/eleiso_BDT.root"
+process.hiElectrons.file_corr = "HeavyIonsAnalysis/EGMAnalysis/data/Run3_2023_PbPb/ele_spectra_train_weights.json.gz"
+process.hiElectrons.era = "Run3_2023_PbPb"
+process.ggHiNtuplizer.electronSrc = "hiElectrons"
+process.egammaSequence = cms.Sequence(process.hiElectrons * process.ggHiNtuplizer)
 process.load("TrackingTools.TransientTrack.TransientTrackBuilder_cfi")
 ################################
 # jet reco sequence
@@ -155,6 +161,7 @@ for jetR, doFlow in zip([0.3], [False]):
     getattr(process,f'ak{jL}PFJetAnalyzer').jetTag = f'selectedUpdatedPatJetsAK{jL}DeepFlavour'
     getattr(process,f'ak{jL}PFJetAnalyzer').jetName = f'ak{jL}PF'
     getattr(process,f'ak{jL}PFJetAnalyzer').rParam = jetR
+    getattr(process,f'ak{jL}PFJetAnalyzer').unsubjet_map = cms.untracked.InputTag(f"unsubAK{jL}JetMap")
     getattr(process,f'ak{jL}PFJetAnalyzer').doHiJetID = doHIJetID
     getattr(process,f'ak{jL}PFJetAnalyzer').doWTARecluster = doWTARecluster
     getattr(process,f'ak{jL}PFJetAnalyzer').jetPtMin = jetPtMin

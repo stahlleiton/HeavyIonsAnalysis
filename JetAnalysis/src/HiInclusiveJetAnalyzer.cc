@@ -158,6 +158,8 @@ HiInclusiveJetAnalyzer::HiInclusiveJetAnalyzer(const edm::ParameterSet& iConfig)
     genPtMin_ = iConfig.getUntrackedParameter<double>("genPtMin", 10);
     doSubEvent_ = iConfig.getUntrackedParameter<bool>("doSubEvent", false);
   }
+  doTracks_ = iConfig.getUntrackedParameter<bool>("doTracks", true);
+  primaryVerticesToken_ = consumes<reco::VertexCollection>(edm::InputTag("offlineSlimmedPrimaryVertices"));
 }
 
 HiInclusiveJetAnalyzer::~HiInclusiveJetAnalyzer() {}
@@ -350,6 +352,7 @@ void HiInclusiveJetAnalyzer::beginJob() {
     }
     t->Branch("refdphijt", jets_.refdphijt, "refdphijt[nref]/F");
     t->Branch("refdrjt", jets_.refdrjt, "refdrjt[nref]/F");
+    t->Branch("bhadron_pt", jets_.bhadron_pt, "bhadron_pt[nref]/F");
     // matched parton
     t->Branch("refparton_pt", jets_.refparton_pt, "refparton_pt[nref]/F");
     t->Branch("refparton_flavor", jets_.refparton_flavor, "refparton_flavor[nref]/I");
@@ -456,6 +459,26 @@ void HiInclusiveJetAnalyzer::beginJob() {
       for (auto& c : t.second)
         memset(c.second.data(), 0, MAXJETS * sizeof(float));
   }
+
+  if (doTracks_) {
+    t->Branch("ntrk", &jets_.ntrk, "ntrk/I");
+    t->Branch("jtNtrk", jets_.jtNtrk, "jtNtrk[nref]/I");
+    t->Branch("trkJetId", jets_.trkJetId, "trkJetId[ntrk]/I");
+    t->Branch("trkPt", jets_.trkPt, "trkPt[ntrk]/F");
+    t->Branch("trkEta", jets_.trkEta, "trkEta[ntrk]/F");
+    t->Branch("trkPhi", jets_.trkPhi, "trkPhi[ntrk]/F");
+    t->Branch("trkP", jets_.trkP, "trkP[ntrk]/F");
+    t->Branch("trkIp3d", jets_.trkIp3d, "trkIp3d[ntrk]/F");
+    t->Branch("trkIp3dSig", jets_.trkIp3dSig, "trkIp3dSig[ntrk]/F");
+    t->Branch("trkDistToAxis", jets_.trkDistToAxis, "trkDistToAxis[ntrk]/F");
+    t->Branch("trkDz", jets_.trkDz, "trkDz[ntrk]/F");
+    t->Branch("trkDxy", jets_.trkDxy, "trkDxy[ntrk]/F");
+    t->Branch("trkChi2", jets_.trkChi2, "trkChi2[ntrk]/F");
+    t->Branch("trkNHits", jets_.trkNHits, "trkNHits[ntrk]/I");
+    t->Branch("trkNPixHits", jets_.trkNPixHits, "trkNPixHits[ntrk]/I");
+    t->Branch("trkFirstPixHit", jets_.trkFirstPixHit, "trkFirstPixHit[ntrk]/I");
+    t->Branch("trkDecayLength", jets_.trkDecayLength, "trkDecayLength[ntrk]/F");
+  }
 }
 
 void HiInclusiveJetAnalyzer::analyze(const Event& iEvent, const EventSetup& iSetup) {
@@ -501,10 +524,13 @@ void HiInclusiveJetAnalyzer::analyze(const Event& iEvent, const EventSetup& iSet
       for (const auto& c : t.second)
         jetTaggers[t.first].emplace(c.first, iEvent.getHandle(c.second));
   }
+  const auto& primaryVertices = iEvent.get(primaryVerticesToken_);
 
   // FILL JRA TREE
   jets_.nref = 0;
   jets_.ncalo = 0;
+  if (doTracks_)
+    jets_.ntrk = 0;
 
   if (doJetConstituents_) {
     jets_.jtConstituentsId.clear();
@@ -560,6 +586,8 @@ void HiInclusiveJetAnalyzer::analyze(const Event& iEvent, const EventSetup& iSet
 
   for (unsigned int j = 0; j < jets->size(); ++j) {
     const pat::Jet& jet = (*jets)[j];
+    const auto& unsubjet_ref = unsubjet_map.isValid() ? (*unsubjet_map)[jets->refAt(j)] : edm::RefToBase<reco::Jet>();
+    const auto& unsubjet = unsubjet_ref.isNonnull() ? *dynamic_cast<const pat::Jet*>(unsubjet_ref.get()) : jet;
 
     auto pt = useRawPt_ ? jet.correctedJet("Uncorrected").pt() : jet.pt();
     if (pt < jetPtMin_)
@@ -894,12 +922,12 @@ void HiInclusiveJetAnalyzer::analyze(const Event& iEvent, const EventSetup& iSet
       jets_.reftau3[jets_.nref] = -999.;
 
       // Assign jet flavour as in DeepNtuple
-      const auto& unsubjet_ref = unsubjet_map.isValid() ? (*unsubjet_map)[jets->refAt(j)] : edm::RefToBase<reco::Jet>();
-      const auto& unsubjet = unsubjet_ref.isNonnull() ? *dynamic_cast<const pat::Jet*>(unsubjet_ref.get()) : jet;
       const auto hflav = std::abs(unsubjet.hadronFlavour());
       const auto pflav = std::abs(unsubjet.partonFlavour());
       const auto& nbs = unsubjet.jetFlavourInfo().getbHadrons().size();
       const auto& ncs = unsubjet.jetFlavourInfo().getcHadrons().size();
+      const auto& bHadron = nbs > 0 ? unsubjet.jetFlavourInfo().getbHadrons()[0] : reco::GenParticleRef();
+      jets_.bhadron_pt[jets_.nref] = bHadron.isNonnull() ? bHadron->pt() : -1.;
 
       if (!genjet)
         jets_.refparton_flavorForB[jets_.nref] = 0;
@@ -932,6 +960,46 @@ void HiInclusiveJetAnalyzer::analyze(const Event& iEvent, const EventSetup& iSet
         jets_.refparton_momKey[jets_.nref] = -1;
         jets_.refparton_gMomKey[jets_.nref] = -1;
       }
+    }
+
+    if (doTracks_ && jet.hasTagInfo("pfImpactParameter")) {
+      jets_.jtNtrk[jets_.nref] = 0;
+      const auto& ipTagInfo = jet.tagInfoCandIP("pfImpactParameter");
+      const auto& ipData = ipTagInfo->impactParameterData();
+      const auto& ipTracks = ipTagInfo->selectedTracks();
+      for (const auto& constit : unsubjet.getJetConstituents()) {
+        if (constit->charge() == 0)
+          continue;
+        auto itIPTrack = std::find(ipTracks.begin(), ipTracks.end(), constit);
+        if (itIPTrack == ipTracks.end())
+          continue;
+        const auto ijetTrack = jets_.ntrk + jets_.jtNtrk[jets_.nref];
+        const auto itrk = itIPTrack - ipTracks.begin();
+        const auto& trkIPData = ipData[itrk];
+        const auto& constitTrack = constit->bestTrack();
+        const auto& pv = primaryVertices.empty() ? reco::Vertex::Point() : primaryVertices.at(0).position();
+        jets_.trkJetId[ijetTrack] = jets_.nref;
+        jets_.trkPt[ijetTrack] = constit->pt();
+        jets_.trkEta[ijetTrack] = constit->eta();
+        jets_.trkPhi[ijetTrack] = constit->phi();
+        jets_.trkP[ijetTrack] = constit->p();
+        jets_.trkIp3d[ijetTrack] = trkIPData.ip3d.value();
+        jets_.trkIp3dSig[ijetTrack] = trkIPData.ip3d.significance();
+        jets_.trkDistToAxis[ijetTrack] = trkIPData.distanceToJetAxis.value();
+        jets_.trkDz[ijetTrack] = constitTrack ? constitTrack->dz(pv) : -100000.;
+        jets_.trkDxy[ijetTrack] = constitTrack ? constitTrack->dxy(pv) : -100000.;
+        jets_.trkChi2[ijetTrack] = constitTrack ? constitTrack->normalizedChi2() : -100000.;
+        jets_.trkNHits[ijetTrack] = constitTrack ? constitTrack->numberOfValidHits() : -1;
+        jets_.trkNPixHits[ijetTrack] = constitTrack ? constitTrack->hitPattern().numberOfValidPixelHits() : -1;
+        jets_.trkFirstPixHit[ijetTrack] =
+            constitTrack ? constitTrack->hitPattern().hasValidHitInPixelLayer(PixelSubdetector::PixelBarrel, 1) : -1;
+        const auto dx = trkIPData.closestToJetAxis.x() - pv.x();
+        const auto dy = trkIPData.closestToJetAxis.y() - pv.y();
+        const auto dz = trkIPData.closestToJetAxis.z() - pv.z();
+        jets_.trkDecayLength[ijetTrack] = std::sqrt(dx * dx + dy * dy + dz * dz);
+        jets_.jtNtrk[jets_.nref]++;
+      }
+      jets_.ntrk += jets_.jtNtrk[jets_.nref];
     }
     jets_.nref++;
   }
@@ -1072,7 +1140,6 @@ void HiInclusiveJetAnalyzer::analyze(const Event& iEvent, const EventSetup& iSet
 
   t->Fill();
 
-  //memset(&jets_,0,sizeof jets_);
   jets_ = {0};
 }
 
