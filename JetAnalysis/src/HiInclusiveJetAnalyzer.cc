@@ -353,6 +353,7 @@ void HiInclusiveJetAnalyzer::beginJob() {
     t->Branch("refdphijt", jets_.refdphijt, "refdphijt[nref]/F");
     t->Branch("refdrjt", jets_.refdrjt, "refdrjt[nref]/F");
     t->Branch("bhadron_pt", jets_.bhadron_pt, "bhadron_pt[nref]/F");
+    t->Branch("chadron_pt", jets_.chadron_pt, "chadron_pt[nref]/F");
     // matched parton
     t->Branch("refparton_pt", jets_.refparton_pt, "refparton_pt[nref]/F");
     t->Branch("refparton_flavor", jets_.refparton_flavor, "refparton_flavor[nref]/I");
@@ -926,8 +927,15 @@ void HiInclusiveJetAnalyzer::analyze(const Event& iEvent, const EventSetup& iSet
       const auto pflav = std::abs(unsubjet.partonFlavour());
       const auto& nbs = unsubjet.jetFlavourInfo().getbHadrons().size();
       const auto& ncs = unsubjet.jetFlavourInfo().getcHadrons().size();
-      const auto& bHadron = nbs > 0 ? unsubjet.jetFlavourInfo().getbHadrons()[0] : reco::GenParticleRef();
+      reco::GenParticleRef bHadron, cHadron;
+      for (const auto& h : unsubjet.jetFlavourInfo().getbHadrons())
+        if (bHadron.isNull() || h->pt() > bHadron->pt())
+          bHadron = h;
+      for (const auto& h : unsubjet.jetFlavourInfo().getcHadrons())
+        if (cHadron.isNull() || h->pt() > cHadron->pt())
+          cHadron = h;
       jets_.bhadron_pt[jets_.nref] = bHadron.isNonnull() ? bHadron->pt() : -1.;
+      jets_.chadron_pt[jets_.nref] = cHadron.isNonnull() ? cHadron->pt() : -1.;
 
       if (!genjet)
         jets_.refparton_flavorForB[jets_.nref] = 0;

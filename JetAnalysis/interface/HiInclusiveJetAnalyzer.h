@@ -338,6 +338,7 @@ private:
     float refdphijt[MAXJETS] = {0};
     float refdrjt[MAXJETS] = {0};
     float bhadron_pt[MAXJETS] = {0};
+    float chadron_pt[MAXJETS] = {0};
     float refparton_pt[MAXJETS] = {0};
     int refparton_flavor[MAXJETS] = {0};
     int refparton_flavorForB[MAXJETS] = {0};
