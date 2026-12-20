@@ -158,7 +158,7 @@ HiInclusiveJetAnalyzer::HiInclusiveJetAnalyzer(const edm::ParameterSet& iConfig)
     genPtMin_ = iConfig.getUntrackedParameter<double>("genPtMin", 10);
     doSubEvent_ = iConfig.getUntrackedParameter<bool>("doSubEvent", false);
   }
-  doTracks_ = iConfig.getUntrackedParameter<bool>("doTracks", true);
+  doTracks_ = iConfig.getUntrackedParameter<bool>("doTracks", false);
   primaryVerticesToken_ = consumes<reco::VertexCollection>(edm::InputTag("offlineSlimmedPrimaryVertices"));
 }
 

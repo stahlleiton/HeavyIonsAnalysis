@@ -1136,11 +1136,28 @@ void ggHiNtuplizer::fillGenCandidates(const edm::Handle<std::vector<T>>& handle,
     const auto pdgId = std::abs(p->pdgId());
     bool isStableLepton = (p->status() == 1 && pdgId >= 11 && pdgId <= 16);
 
+    // keep daughters from bosons
+    bool isBosonDaughter = false;
+    const bool isSoftLepton = (isStableLepton && p->pt() < 0.5);
+    if (isSoftLepton || (pdgId < 6 || pdgId == 15)) {
+      auto anc = GenParticleParentage::findGenMother(GenParticleParentage(p).match());
+      isStableLepton = false;
+      for (int i = 0; i < 3 && anc.isNonnull() && anc.isAvailable(); i++, anc = GenParticleParentage::findGenMother(anc)) {
+        const auto a = std::abs(anc->pdgId());
+        const bool isHeavy = (a == 23 || a == 24 || a == 25 || a == 6);
+        const bool isB = (a == 5 || (a > 100 && a < 1E6 && (a / 10) % 10 != 0 && ((a / 100) % 10 == 5 || (a / 1000) % 10 == 5)));
+        if (isSoftLepton && (isHeavy || isB))
+          isStableLepton = true;
+        else if (!isSoftLepton && i == 0)
+          isBosonDaughter = isHeavy;
+      }
+    }
+
     // (unstable) Z, W, H, top, bottom
     bool isHeavy = (pdgId == 23 || pdgId == 24 || pdgId == 25 || pdgId == 6 || pdgId == 5);
 
     // reduce size of output root file
-    if (!isStableFast && !isStableLepton && !isHeavy)
+    if (!isStableFast && !isStableLepton && !isHeavy && !isBosonDaughter)
       continue;
 
     mcVtx_x_.push_back(p->vx());
