@@ -41,7 +41,7 @@ process.load('FWCore.MessageService.MessageLogger_cfi')
 
 
 from Configuration.AlCa.GlobalTag import GlobalTag
-process.GlobalTag = GlobalTag(process.GlobalTag, '161X_mcRun3_2026_realistic_HI_v2', '')
+process.GlobalTag = GlobalTag(process.GlobalTag, '161X_mcRun3_2026_realistic_HI_v6', '')
 process.HiForestInfo.GlobalTagLabel = process.GlobalTag.globaltag
 
 # Add JP calibration
@@ -59,14 +59,6 @@ process.GlobalTag.toGet.extend([
 process.load("RecoHI.HiCentralityAlgos.CentralityBin_cfi")
 process.centralityBin.Centrality = cms.InputTag("hiCentrality")
 process.centralityBin.centralityVariable = cms.string("HFtowers")
-process.GlobalTag.toGet.extend([
-    cms.PSet(
-        record = cms.string("HeavyIonRcd"),
-        tag = cms.string("CentralityTable_HFtowers200_HydjetCello_v161x1_official_MC2026"),
-        connect = cms.string("frontier://FrontierProd/CMS_CONDITIONS"),
-        label = cms.untracked.string("HFtowers")
-    ),
-])
 
 ###############################################################################
 
