@@ -1559,7 +1559,7 @@ void ggHiNtuplizer::fillElectrons(const edm::Event& e, const edm::EventSetup& es
       float minDeltaR2(0.0225);
       int matchedIndex = -1;
       for (size_t igen = 0; igen < mcEt_.size(); ++igen) {
-        if (mcStatus_[igen] != 1 || mcPID_[igen] != -11 * ele->charge())
+        if (mcStatus_[igen] != 1 || std::abs(mcPID_[igen]) != 11)
           continue;
         const auto deltaR2 = reco::deltaR2(ele->eta(), ele->phi(), mcEta_[igen], mcPhi_[igen]);
         if (deltaR2 < minDeltaR2 && std::abs(mcPt_[igen] - ele->pt()) < 2 * mcPt_[igen]) {
