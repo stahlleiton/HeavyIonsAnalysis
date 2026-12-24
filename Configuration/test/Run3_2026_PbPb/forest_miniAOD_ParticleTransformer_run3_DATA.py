@@ -192,39 +192,3 @@ process.pprimaryVertexFilter = cms.Path(process.primaryVertexFilter)
 process.load('HeavyIonsAnalysis.EventAnalysis.hffilter_cfi')
 process.load('HeavyIonsAnalysis.ZDCAnalysis.HiZDCfilter_cfi')
 process.pAna = cms.EndPath(process.skimanalysis)
-
-process.goodMuons = cms.EDFilter("PATMuonSelector",
-    src = cms.InputTag("slimmedMuons::@skipCurrentProcess"),
-    cut = cms.string("pt >= 15.0 && passed('CutBasedIdLoose')")
-)
-process.goodElectrons = cms.EDFilter("PATElectronSelector",
-    src = cms.InputTag("slimmedElectrons::@skipCurrentProcess"),
-    cut = cms.string("pt >= 15.0")
-)
-process.goodPhotons = cms.EDFilter("PATPhotonSelector",
-    src = cms.InputTag("slimmedPhotons::@skipCurrentProcess"),
-    cut = cms.string("pt >= 25.0")
-)
-process.oneLepton = cms.EDFilter("PATCountFilter",
-    electronSource = cms.InputTag("goodElectrons"),
-    muonSource     = cms.InputTag("goodMuons"),
-    tauSource      = cms.InputTag(""),
-    photonSource   = cms.untracked.InputTag("goodPhotons"),
-    countElectrons = cms.bool(True),
-    countMuons     = cms.bool(True),
-    countTaus      = cms.bool(False),
-    minNumber = cms.uint32(1),
-    maxNumber = cms.uint32(1000000),
-)
-process.leptonSelection = cms.Sequence(process.goodElectrons * process.goodMuons * process.goodPhotons * process.oneLepton)
-process.filterSequence = cms.Sequence(
-    process.primaryVertexFilter *
-    process.leptonSelection
-)
-
-process.superFilterPath = cms.Path(process.filterSequence)
-process.skimanalysis.superFilters = cms.vstring("superFilterPath")
-
-for path in process.paths:
-    if path != "superFilterPath":
-        getattr(process, path)._seq = process.filterSequence * getattr(process,path)._seq

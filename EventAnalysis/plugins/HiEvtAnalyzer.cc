@@ -489,9 +489,9 @@ void HiEvtAnalyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSe
   }
 
   // beam halo information
+  beamHaloId = 0;
   const auto& beamHalo = iEvent.getHandle(beamHaloSummaryToken_);
   if (beamHalo.isValid()) {
-    beamHaloId = 0;
     std::vector<bool> flags({beamHalo->CSCLooseHaloId(),
                              beamHalo->CSCTightHaloId(),
                              beamHalo->EcalLooseHaloId(),

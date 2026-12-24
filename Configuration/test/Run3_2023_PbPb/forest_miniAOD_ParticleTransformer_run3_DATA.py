@@ -17,7 +17,7 @@ process.HiForestInfo.info = cms.vstring("HiForest, miniAOD, 132X, data")
 # input files
 process.source = cms.Source("PoolSource",
     duplicateCheckMode = cms.untracked.string("noDuplicateCheck"),
-    fileNames = cms.untracked.vstring('root://xrootd-cms.infn.it//store/user/anstahll/hintt/Run3_2023_PbPb/MINIAOD/PHOLEP/2026_08_07/HIPhysicsRawPrime/HIPhysicsRawPrime_PHOLEP_HIRun2023_PromptReco_MINIAOD_2026_08_07/260826_093759/0000/miniaod_311.root'),
+    fileNames = cms.untracked.vstring('root://cmsxrootd.fnal.gov//store/user/anstahll/hintt/SKIM/Run3_2023_PbPb/PHOLEP/HIPhysicsRawPrimeAll/PHOLEP_HIRun2023A_PromptReco_2027_01_03/261223_005054/0000/merged_1.root'),
 )
 
 # number of events to process, set to -1 to process all events
@@ -190,39 +190,3 @@ process.pprimaryVertexFilter = cms.Path(process.primaryVertexFilter)
 process.load('HeavyIonsAnalysis.EventAnalysis.hffilter_cfi')
 process.load('HeavyIonsAnalysis.ZDCAnalysis.HiZDCfilter_cfi')
 process.pAna = cms.EndPath(process.skimanalysis)
-
-process.goodMuons = cms.EDFilter("PATMuonSelector",
-    src = cms.InputTag("slimmedMuons::@skipCurrentProcess"),
-    cut = cms.string("pt >= 15.0 && passed('CutBasedIdLoose')")
-)
-process.goodElectrons = cms.EDFilter("PATElectronSelector",
-    src = cms.InputTag("slimmedElectrons::@skipCurrentProcess"),
-    cut = cms.string("pt >= 15.0")
-)
-process.goodPhotons = cms.EDFilter("PATPhotonSelector",
-    src = cms.InputTag("slimmedPhotons::@skipCurrentProcess"),
-    cut = cms.string("pt >= 25.0")
-)
-process.oneLepton = cms.EDFilter("PATCountFilter",
-    electronSource = cms.InputTag("goodElectrons"),
-    muonSource     = cms.InputTag("goodMuons"),
-    tauSource      = cms.InputTag(""),
-    photonSource   = cms.untracked.InputTag("goodPhotons"),
-    countElectrons = cms.bool(True),
-    countMuons     = cms.bool(True),
-    countTaus      = cms.bool(False),
-    minNumber = cms.uint32(1),
-    maxNumber = cms.uint32(1000000),
-)
-process.leptonSelection = cms.Sequence(process.goodElectrons * process.goodMuons * process.goodPhotons * process.oneLepton)
-process.filterSequence = cms.Sequence(
-    process.primaryVertexFilter *
-    process.leptonSelection
-)
-
-process.superFilterPath = cms.Path(process.filterSequence)
-process.skimanalysis.superFilters = cms.vstring("superFilterPath")
-
-for path in process.paths:
-    if path != "superFilterPath":
-        getattr(process, path)._seq = process.filterSequence * getattr(process,path)._seq
